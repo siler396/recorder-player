@@ -15,18 +15,26 @@ jobs:
       - name: 拉取代码
         uses: actions/checkout@v4
 
-      # 使用社区封装好的 buildozer 行动，内部是 kivy/buildozer Docker 镜像，
-      # 已预装 Android SDK / NDK / python-for-android，无需自己装环境
-      - name: 用 Buildozer 编译 APK
-        uses: ArtemSBulgakov/buildozer-action@v1
-        id: buildozer
-        with:
-          command: buildozer android debug
+      # 给工作区写权限，让容器内的用户能生成 bin/ 和缓存目录
+      - name: 授权工作区
+        run: |
+          chmod -R a+rwX "$GITHUB_WORKSPACE"
+          mkdir -p "$GITHUB_WORKSPACE/.buildozer-cache"
+          chmod -R a+rwX "$GITHUB_WORKSPACE/.buildozer-cache"
+
+      # 直接使用 Kivy 官方 buildozer 镜像，内部已预装 Android SDK / NDK / python-for-android
+      # 避开第三方 action 里已失效的 openjdk PPA 软件源
+      - name: 用官方 Buildozer 镜像编译 APK
+        run: |
+          docker run --rm \
+            -v "$GITHUB_WORKSPACE":/home/user/hostcwd \
+            -v "$GITHUB_WORKSPACE/.buildozer-cache":/home/user/.buildozer \
+            kivy/buildozer:latest android debug
 
       # 把编译产物上传到 Actions 产物区，用户可直接下载
       - name: 上传 APK
         uses: actions/upload-artifact@v4
         with:
           name: recorder-player-apk
-          path: ${{ steps.buildozer.outputs.filename }}
+          path: bin/*.apk
           if-no-files-found: error
