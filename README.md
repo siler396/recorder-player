@@ -23,18 +23,22 @@
 
 ### 第 1 步：把代码推到 GitHub
 
-在本文件夹打开命令行，执行：
+本地 Git 仓库已经初始化好并提交了全部文件，你只需要：
+
+**①** 打开 https://github.com/new 新建一个仓库
+- Repository name 填 `recorder-player`（或其它你喜欢的名字）
+- 选 **Public**（推荐，下载 APK 不用登录）
+- **不要**勾选 "Add a README file" 等任何初始化选项
+- 点 Create repository
+
+**②** 在本文件夹打开命令行，执行（把 `recorder-player` 换成你建仓库时的名字）：
 
 ```bash
-git init
-git add .
-git commit -m "init recorder player"
-git branch -M main
-git remote add origin https://github.com/你的用户名/仓库名.git
+git remote add origin https://github.com/siler396/recorder-player.git
 git push -u origin main
 ```
 
-> 没有仓库的话，先去 https://github.com/new 新建一个（建议选 Public，Private 也能用只是下载产物需要登录）。
+> 你的 Git 已保存 GitHub 凭据（用户名 `siler396`），推送时应该不需要再输密码。若提示登录，按提示在浏览器完成授权即可。
 
 ### 第 2 步：等云端自动编译
 
