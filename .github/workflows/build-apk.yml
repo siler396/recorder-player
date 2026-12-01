@@ -21,7 +21,7 @@ jobs:
         uses: ArtemSBulgakov/buildozer-action@v1
         id: buildozer
         with:
-          command: android debug
+          command: buildozer android debug
 
       # 把编译产物上传到 Actions 产物区，用户可直接下载
       - name: 上传 APK
