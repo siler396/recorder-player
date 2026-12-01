@@ -1,0 +1,48 @@
+[app]
+
+# 应用名称（安装在手机桌面上显示的名字）
+title = 录音播放器
+
+# 包名，格式：域名反写.应用名，唯一标识，改了会被当成新应用
+package.name = recorderplayer
+package.domain = org.recorderplayer
+
+# 源码目录与入口
+source.dir = .
+source.include_exts = py,png,jpg,kv,atlas
+source.exclude_exts = spec
+source.exclude_dirs = tests,bin,build,.github
+
+# 版本
+version = 0.1
+
+# 依赖库（Python for Android 会自动安装）
+requirements = python3,kivy,plyer
+
+# 竖屏
+orientation = portrait
+
+# 全屏
+fullscreen = 0
+
+# Android 权限：读取音频 / 外部存储
+android.permissions = READ_EXTERNAL_STORAGE,WRITE_EXTERNAL_STORAGE,READ_MEDIA_AUDIO
+
+# Android API 级别
+android.api = 35
+android.minapi = 21
+android.ndk = 25b
+
+# AndroidX
+android.enable_androidx = True
+
+# 图标（可选，留空用默认）
+# icon.filename = icon.png
+
+# 是否请求焦点
+android.allow_backup = True
+
+[buildozer]
+
+log_level = 2
+warn_on_root = 1

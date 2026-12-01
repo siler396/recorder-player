@@ -1,0 +1,32 @@
+name: Build Android APK
+
+# 触发方式：
+#  1. 每次 push 到 main 分支自动编译
+#  2. 也可以在 Actions 页面手动点 "Run workflow" 触发
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 拉取代码
+        uses: actions/checkout@v4
+
+      # 使用社区封装好的 buildozer 行动，内部是 kivy/buildozer Docker 镜像，
+      # 已预装 Android SDK / NDK / python-for-android，无需自己装环境
+      - name: 用 Buildozer 编译 APK
+        uses: ArtemSBulgakov/buildozer-action@v1
+        id: buildozer
+        with:
+          command: android debug
+
+      # 把编译产物上传到 Actions 产物区，用户可直接下载
+      - name: 上传 APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: recorder-player-apk
+          path: ${{ steps.buildozer.outputs.filename }}
+          if-no-files-found: error
