@@ -36,6 +36,9 @@ android.ndk = 25b
 # 自动接受 Android SDK 许可证，否则云端编译会因 build-tools 未安装而失败
 android.accept_sdk_license = True
 
+# 只编译 arm64-v8a 单架构（覆盖绝大多数现代手机），编译更快、内存占用更低、云端成功率更高
+android.archs = arm64-v8a
+
 # AndroidX
 android.enable_androidx = True
 
