@@ -28,10 +28,13 @@ fullscreen = 0
 # Android 权限：读取音频 / 外部存储
 android.permissions = READ_EXTERNAL_STORAGE,WRITE_EXTERNAL_STORAGE,READ_MEDIA_AUDIO
 
-# Android API 级别
-android.api = 35
+# Android API 级别（34 是比较稳定的版本，兼容性好）
+android.api = 34
 android.minapi = 21
 android.ndk = 25b
+
+# 自动接受 Android SDK 许可证，否则云端编译会因 build-tools 未安装而失败
+android.accept_sdk_license = True
 
 # AndroidX
 android.enable_androidx = True
