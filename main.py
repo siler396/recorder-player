@@ -21,21 +21,29 @@ from kivy.utils import platform
 from kivy.core.text import LabelBase
 
 # 注册中文字体：Kivy 默认字体不支持中文，会显示成方框。
-# 覆盖默认的 Roboto 字体，让所有 Label/Button 都用这个中文字体。
+# 用 Android 系统自带的思源黑体（所有中文安卓机都有），不占 APK 体积。
 def _pick_cjk_font():
-    if platform == 'android':
-        # 优先用 Android 系统自带的思源黑体（绝大多数手机都有），不占 APK 体积
-        for p in ('/system/fonts/NotoSansCJK-Regular.ttc',
-                  '/system/fonts/NotoSansCJKsc-Regular.otf',
-                  '/system/fonts/DroidSansFallback.ttf'):
-            if os.path.exists(p):
-                return p
-        # 系统没有则退回打包进 APK 的字体
-        return 'NotoSansCJKsc-Regular.otf'
-    # 桌面环境：字体在项目目录下
-    return os.path.join(os.path.dirname(os.path.abspath(__file__)), 'NotoSansCJKsc-Regular.otf')
+    # Android 系统字体候选路径（覆盖各大厂商）
+    candidates = (
+        '/system/fonts/NotoSansCJK-Regular.ttc',
+        '/system/fonts/NotoSansCJKsc-Regular.otf',
+        '/system/fonts/NotoSansCJKsc-Regular.ttc',
+        '/system/fonts/SourceHanSansSC-Regular.otf',
+        '/system/fonts/DroidSansFallback.ttf',
+        '/system/fonts/DroidSansFallbackFull.ttf',
+    )
+    for p in candidates:
+        if os.path.exists(p):
+            return p
+    # 桌面环境用项目目录里的字体
+    local = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'NotoSansCJKsc-Regular.otf')
+    if os.path.exists(local):
+        return local
+    return None
 
-LabelBase.register(name='Roboto', fn_regular=_pick_cjk_font())
+_font = _pick_cjk_font()
+if _font:
+    LabelBase.register(name='Roboto', fn_regular=_font)
 
 AUDIO_EXTS = ('.mp3', '.wav', '.m4a', '.aac', '.ogg', '.flac', '.wma', '.amr')
 # 常见录音存放目录，尽量覆盖各种手机
