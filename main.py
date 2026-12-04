@@ -18,9 +18,30 @@ from kivy.uix.scrollview import ScrollView
 from kivy.uix.gridlayout import GridLayout
 from kivy.uix.togglebutton import ToggleButton
 from kivy.utils import platform
+from kivy.core.text import LabelBase
+
+# 注册中文字体：Kivy 默认字体不支持中文，会显示成方框。
+# 覆盖默认的 Roboto 字体，让所有 Label/Button 都用这个中文字体。
+def _pick_cjk_font():
+    if platform == 'android':
+        # 优先用 Android 系统自带的思源黑体（绝大多数手机都有），不占 APK 体积
+        for p in ('/system/fonts/NotoSansCJK-Regular.ttc',
+                  '/system/fonts/NotoSansCJKsc-Regular.otf',
+                  '/system/fonts/DroidSansFallback.ttf'):
+            if os.path.exists(p):
+                return p
+        # 系统没有则退回打包进 APK 的字体
+        return 'NotoSansCJKsc-Regular.otf'
+    # 桌面环境：字体在项目目录下
+    return os.path.join(os.path.dirname(os.path.abspath(__file__)), 'NotoSansCJKsc-Regular.otf')
+
+LabelBase.register(name='Roboto', fn_regular=_pick_cjk_font())
 
 AUDIO_EXTS = ('.mp3', '.wav', '.m4a', '.aac', '.ogg', '.flac', '.wma', '.amr')
-SCAN_DIRS = ('Music', 'Recordings', 'Download', 'Downloads')
+# 常见录音存放目录，尽量覆盖各种手机
+SCAN_DIRS = ('Music', 'Recordings', 'Recording', 'Download', 'Downloads',
+             'Sounds', 'Ringtones', '录音', 'Recordings/Call',
+             'Music/Recordings', 'Documents')
 
 
 def fmt_time(sec):
@@ -49,9 +70,6 @@ class RecorderPlayerApp(App):
         self.current_index = -1
         self.shuffle = False
         self._dragging = False
-
-        if platform == 'android':
-            self._request_permissions()
 
         root = BoxLayout(orientation='vertical', padding='12dp', spacing='8dp')
 
@@ -105,8 +123,12 @@ class RecorderPlayerApp(App):
         scroll.add_widget(self.list_layout)
         root.add_widget(scroll)
 
-        # 扫描放在下一帧，避免阻塞界面初始化
-        Clock.schedule_once(lambda dt: self.scan_files(), 0.1)
+        # 扫描：Android 上等权限回调后再扫，桌面直接扫
+        if platform == 'android':
+            Clock.schedule_once(lambda dt: self.scan_files(), 1.5)  # 兜底扫描
+            self._request_permissions()
+        else:
+            Clock.schedule_once(lambda dt: self.scan_files(), 0.1)
         # 定时更新进度 / 检测播放结束
         Clock.schedule_interval(self._update_progress, 0.5)
         return root
@@ -122,7 +144,12 @@ class RecorderPlayerApp(App):
                 perms.append(Permission.READ_EXTERNAL_STORAGE)
             if hasattr(Permission, 'WRITE_EXTERNAL_STORAGE'):
                 perms.append(Permission.WRITE_EXTERNAL_STORAGE)
-            request_permissions(perms)
+
+            def _granted(permissions, grants):
+                # 权限授予后再扫描一次，确保能读到文件
+                Clock.schedule_once(lambda dt: self.scan_files(), 0.3)
+
+            request_permissions(perms, _granted)
         except Exception:
             pass
 
@@ -143,7 +170,10 @@ class RecorderPlayerApp(App):
                 if name.lower().endswith(AUDIO_EXTS):
                     found.append(os.path.join(folder, name))
         self.playlist = found
-        self.status_lbl.text = '共找到 %d 个录音文件' % len(found)
+        if found:
+            self.status_lbl.text = '共找到 %d 个录音文件' % len(found)
+        else:
+            self.status_lbl.text = '未找到录音，请确认文件在 Music/Recordings/Download 目录'
         self.list_layout.clear_widgets()
         for path in found:
             self.list_layout.add_widget(FileButton(path, self))
