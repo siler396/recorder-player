@@ -3,3 +3,7 @@ __pycache__/
 bin/
 build/
 .buildozer/
+.buildozer-cache/
+apk_artifact.zip
+apk_output/
+payload_tmp.json
