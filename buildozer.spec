@@ -9,7 +9,7 @@ package.domain = org.recorderplayer
 
 # 源码目录与入口
 source.dir = .
-source.include_exts = py,png,jpg,kv,atlas
+source.include_exts = py,png,jpg,kv,atlas,otf,ttf
 source.exclude_exts = spec
 source.exclude_dirs = tests,bin,build,.github
 
